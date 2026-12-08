@@ -19,13 +19,19 @@ jobs:
         with:
           xcode-version: latest-stable
 
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          rm -rf StikDebug.xcodeproj
+          xcodegen generate
+
       - name: Build (unsigned)
         run: |
           set -o pipefail
           ls /Applications | grep -i xcode > build.log || true
           xcodebuild -version >> build.log 2>&1 || true
           xcodebuild clean archive \
-            -project StikDebug.xcodeproj \
+            -project Drift.xcodeproj \
             -scheme "StikDebug" \
             -configuration Release \
             -archivePath build/Drift.xcarchive \

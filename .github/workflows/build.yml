@@ -22,6 +22,8 @@ jobs:
       - name: Build (unsigned)
         run: |
           set -o pipefail
+          ls /Applications | grep -i xcode > build.log || true
+          xcodebuild -version >> build.log 2>&1 || true
           xcodebuild clean archive \
             -project StikDebug.xcodeproj \
             -scheme "StikDebug" \
@@ -33,7 +35,16 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            IPHONEOS_DEPLOYMENT_TARGET=17.4 | tail -n 300
+            IPHONEOS_DEPLOYMENT_TARGET=17.4 2>&1 | tee -a build.log | tail -n 300
+
+      - name: Share build log if it failed
+        if: failure()
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: build-log
+          name: Build log
+          files: build.log
+          prerelease: true
 
       - name: Package .ipa
         run: |
